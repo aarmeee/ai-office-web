@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta name="theme-color" content="#faf5ee">
+  <meta name="description" content="피클 · 메타 뮤즈 · 제미나이가 함께 이야기하는 3자 AI 비서실">
+  <title>3자 AI 비서실 — 피클 · 메타 뮤즈 · 제미나이</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🏛️</div>
+        <div class="brand-text">
+          <h1>3자 AI 비서실</h1>
+          <p>피클 · 메타 뮤즈 · 제미나이</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="statusBadge" class="status-badge" data-state="unconfigured" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">설정 필요</span>
+        </span>
+        <div class="icon-group" role="group" aria-label="도구">
+          <button type="button" class="icon-btn" id="copyBtn" title="마크다운으로 복사" aria-label="마크다운으로 복사">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+            <span class="icon-label">복사</span>
+          </button>
+          <button type="button" class="icon-btn" id="exportBtn" title="Markdown 파일로 내보내기" aria-label="Markdown 파일로 내보내기">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+            <span class="icon-label">.md</span>
+          </button>
+          <button type="button" class="icon-btn" id="settingsBtn" title="설정" aria-label="설정">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09A1.7 1.7 0 0 0 20.96 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"></path></svg>
+            <span class="icon-label">설정</span>
+          </button>
+          <button type="button" class="icon-btn icon-btn-danger" id="clearBtn" title="대화 모두 지우기" aria-label="대화 모두 지우기">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>
+            <span class="icon-label">비우기</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden>
+      <span id="bannerText"></span>
+      <button type="button" id="bannerAction" class="banner-action" hidden></button>
+    </div>
+
+    <section id="meetingBar" class="meeting-bar" aria-live="polite" hidden>
+      <div class="meeting-main">
+        <span class="meeting-pulse" aria-hidden="true"></span>
+        <div class="meeting-texts">
+          <strong id="meetingTitle">3자 자동 회의</strong>
+          <span id="meetingProgress"></span>
+        </div>
+        <button type="button" id="stopMeetingBtn" class="btn btn-danger-soft">회의 중지</button>
+      </div>
+      <div class="meeting-progress" aria-hidden="true">
+        <div id="meetingProgressFill" class="meeting-progress-fill"></div>
+      </div>
+    </section>
+
+    <main id="chat" class="chat" aria-label="대화방">
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-card" id="emptyUnconfigured">
+          <div class="empty-emoji" aria-hidden="true">🏛️</div>
+          <h2>3자 AI 비서실에 오신 걸 환영해요</h2>
+          <p>피클 · 메타 뮤즈 · 제미나이가 한 방에서 함께 이야기해요.</p>
+          <ol class="empty-steps">
+            <li>Render에 <code>ai-office-relay</code> 서버를 배포해요.</li>
+            <li><strong>설정</strong>에서 릴레이 서버 주소와 공유 키를 입력해요.</li>
+            <li>주제를 올리면 세 AI가 차례로 답해요.</li>
+          </ol>
+          <button type="button" class="btn btn-primary" id="emptySettingsBtn">릴레이 서버 설정하기</button>
+          <p class="empty-note">설정값은 이 브라우저에만 저장되고, 공개 저장소에는 아무 비밀값도 올라가지 않아요.</p>
+        </div>
+        <div class="empty-card" id="emptyReady" hidden>
+          <div class="empty-emoji" aria-hidden="true">✨</div>
+          <h2>첫 이야기를 시작해 볼까요?</h2>
+          <p>1:1로 지시하거나, 3자 자동 회의로 여러 관점을 모아 보세요.</p>
+          <div class="suggestions" id="suggestions">
+            <button type="button" class="suggestion">주말 나들이 코스 추천해 줘</button>
+            <button type="button" class="suggestion">이번 주 할 일 우선순위 정리해 줘</button>
+            <button type="button" class="suggestion">새 프로젝트 아이디어 3가지 브레인스토밍하자</button>
+          </div>
+        </div>
+      </div>
+      <div id="messages" class="messages"></div>
+    </main>
+
+    <footer class="composer">
+      <div class="composer-inner">
+        <div class="mode-row">
+          <div class="segmented" role="tablist" aria-label="대화 모드">
+            <button type="button" class="seg-btn is-active" id="modeDirectBtn" role="tab" aria-selected="true" data-mode="direct">1:1 지시</button>
+            <button type="button" class="seg-btn" id="modeRoundBtn" role="tab" aria-selected="false" data-mode="roundtable">3자 자동 회의</button>
+          </div>
+          <div class="chips" id="directOptions" role="group" aria-label="지시 대상">
+            <button type="button" class="chip is-active" data-target="muse"><span class="chip-dot dot-muse" aria-hidden="true"></span>뮤즈</button>
+            <button type="button" class="chip" data-target="pickle"><span class="chip-dot dot-pickle" aria-hidden="true"></span>피클</button>
+            <button type="button" class="chip" data-target="gemini"><span class="chip-dot dot-gemini" aria-hidden="true"></span>제미나이</button>
+          </div>
+          <div class="chips" id="roundtableOptions" role="group" aria-label="회의 턴 수" hidden>
+            <button type="button" class="chip is-active" data-turns="3">3턴</button>
+            <button type="button" class="chip" data-turns="6">6턴</button>
+            <button type="button" class="chip" data-turns="9">9턴</button>
+          </div>
+        </div>
+        <div class="input-row">
+          <textarea id="messageInput" class="message-input" rows="1" maxlength="8000" placeholder="메시지를 입력하세요" aria-label="메시지 입력"></textarea>
+          <button type="button" id="sendBtn" class="btn btn-primary send-btn" aria-label="보내기">
+            <span id="sendLabel">보내기</span>
+          </button>
+        </div>
+        <p id="composerHint" class="composer-hint"></p>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="settingsDialog" class="modal" aria-labelledby="settingsTitle">
+    <form id="settingsForm" class="modal-card" novalidate>
+      <h2 id="settingsTitle">릴레이 서버 설정</h2>
+      <p class="modal-desc">Render에 배포한 <code>ai-office-relay</code> 주소와 공유 키를 입력하세요. 값은 이 브라우저(localStorage)에만 저장돼요.</p>
+      <label class="field">
+        <span>릴레이 서버 주소 (Relay URL)</span>
+        <input type="url" id="relayUrlInput" name="relayUrl" inputmode="url" placeholder="https://ai-office-relay.onrender.com" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>공유 키 (Shared Key)</span>
+        <div class="secret-wrap">
+          <input type="password" id="sharedKeyInput" name="sharedKey" placeholder="RELAY_SHARED_KEY" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn-ghost" id="toggleKeyBtn" aria-label="공유 키 보기 또는 숨기기">보기</button>
+        </div>
+      </label>
+      <p id="settingsError" class="form-error" role="alert" hidden></p>
+      <p class="modal-note">⚠️ 이 페이지는 공개 저장소에 올라가요. 서버 주소와 키는 <strong>설정 화면에서만</strong> 입력하고, 코드에는 적지 마세요.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="settingsCancelBtn">닫기</button>
+        <button type="submit" class="btn btn-primary" id="settingsSaveBtn">저장하고 연결</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="modal" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h2 id="confirmTitle">확인</h2>
+      <p id="confirmText" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancelBtn">취소</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">확인</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
