@@ -1,5 +1,5 @@
 /* ==========================================================================
-   3자 AI 비서실 — 스타일
+   4자 AI 비서실 — 스타일
    따뜻하고 부드러운 톤 + 모바일 친화 레이아웃
    ========================================================================== */
 
@@ -29,6 +29,9 @@
   --gemini: #3a7be0;
   --gemini-soft: #edf4ff;
   --gemini-line: #d0e2fd;
+  --chatgpt: #0f9d7a;
+  --chatgpt-soft: #e8f8f2;
+  --chatgpt-line: #c0e9da;
 
   --ok: #2e9e62;
   --warn: #d18b1f;
@@ -433,6 +436,11 @@ button {
 .avatar-gemini {
   background: linear-gradient(145deg, #6ba5f5, #2f6fd4);
 }
+.avatar-chatgpt {
+  background: linear-gradient(145deg, #2bb894, #0c8a6a);
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
 
 .msg-body {
   display: flex;
@@ -505,6 +513,12 @@ button {
 .msg-gemini .bubble {
   background: var(--gemini-soft);
   border: 1px solid var(--gemini-line);
+  border-bottom-left-radius: 6px;
+}
+
+.msg-chatgpt .bubble {
+  background: var(--chatgpt-soft);
+  border: 1px solid var(--chatgpt-line);
   border-bottom-left-radius: 6px;
 }
 
@@ -786,6 +800,9 @@ button {
 }
 .dot-gemini {
   background: var(--gemini);
+}
+.dot-chatgpt {
+  background: var(--chatgpt);
 }
 
 .input-row {

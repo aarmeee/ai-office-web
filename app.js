@@ -1,4 +1,4 @@
-/* 3자 AI 비서실 — 프론트엔드 앱
+/* 4자 AI 비서실 — 프론트엔드 앱
  * ---------------------------------------------------------------------------
  * - 빌드 도구 없이 동작하는 순수 정적 사이트 (GitHub Pages 호스팅)
  * - 모든 외부 텍스트는 textContent / createTextNode 로만 그립니다. (innerHTML 미사용)
@@ -18,17 +18,19 @@
       : 5000;
   const REQUEST_TIMEOUT_MS = 20000;
   const SEND_TIMEOUT_MS = 30000;
-  const GEMINI_TIMEOUT_MS = 90000;
+  // 제미나이·ChatGPT는 서버가 바로 호출해 응답하므로 더 길게 기다립니다.
+  const IMMEDIATE_TIMEOUT_MS = 90000;
 
   const NAMES = {
     user: '나',
     pickle: '피클',
     muse: '메타 뮤즈',
     gemini: '제미나이',
+    chatgpt: 'ChatGPT',
     system: '안내',
   };
-  const SHORT = { user: '나', pickle: '피', muse: '뮤', gemini: '제' };
-  const TARGET_LABEL = { muse: '메타 뮤즈', pickle: '피클', gemini: '제미나이' };
+  const SHORT = { user: '나', pickle: '피', muse: '뮤', gemini: '제', chatgpt: 'GPT' };
+  const TARGET_LABEL = { muse: '메타 뮤즈', pickle: '피클', gemini: '제미나이', chatgpt: 'ChatGPT' };
   const STATUS_LABEL = {
     unconfigured: '설정 필요',
     connecting: '연결 확인 중',
@@ -50,7 +52,7 @@
     serverConfig: null,
     mode: 'direct',
     target: 'muse',
-    turns: 3,
+    turns: 4,
     sending: false,
     polling: false,
     lastSignature: '',
@@ -290,7 +292,7 @@
     const meeting = ui.activeMeeting;
     if (meeting) {
       if (ui.seenMeetingId === meeting.id && ui.seenMeetingStatus === 'active' && meeting.status === 'completed') {
-        showToast('3자 자동 회의가 완료되었어요! 🎉');
+        showToast('4자 자동 회의가 완료되었어요! 🎉');
       }
       ui.seenMeetingId = meeting.id;
       ui.seenMeetingStatus = meeting.status;
@@ -371,24 +373,25 @@
     const total = Number(meeting.totalTurns) || 0;
     const done = Number(meeting.completedTurns) || 0;
     const current = Number(meeting.currentTurn) || 0;
-    let title = '3자 자동 회의';
+    let title = '4자 자동 회의';
     let progress = '';
     let fill = 0;
 
     if (meeting.status === 'active') {
-      title = '3자 자동 회의 진행 중';
+      title = '4자 자동 회의 진행 중';
       const awaitingName = TARGET_LABEL[meeting.awaiting] || meeting.awaiting || '다음 차례';
-      const suffix = meeting.awaiting === 'gemini' ? ' 차례 (자동 응답 중)' : ' 차례';
+      const auto = meeting.awaiting === 'gemini' || meeting.awaiting === 'chatgpt';
+      const suffix = auto ? ' 차례 (자동 응답 중)' : ' 차례';
       progress = `${current} / ${total}턴 · ${awaitingName}${suffix}`;
       fill = total > 0 ? Math.round((done / total) * 100) : 0;
       els.stopMeetingBtn.hidden = false;
     } else if (meeting.status === 'completed') {
-      title = '3자 자동 회의 완료';
+      title = '4자 자동 회의 완료';
       progress = `${total} / ${total}턴을 모두 마쳤어요 · 주제: ${meeting.topic || ''}`;
       fill = 100;
       els.stopMeetingBtn.hidden = true;
     } else {
-      title = '3자 자동 회의 중지됨';
+      title = '4자 자동 회의 중지됨';
       progress = `${done} / ${total}턴까지 진행했어요`;
       fill = total > 0 ? Math.round((done / total) * 100) : 0;
       els.stopMeetingBtn.hidden = true;
@@ -426,7 +429,7 @@
 
     // 태그 (회의 턴 / 지시 대상)
     if (msg.mode === 'roundtable' && msg.sender === 'user' && msg.totalTurns) {
-      meta.appendChild(el('span', 'msg-tag', `3자 회의 시작 · ${msg.totalTurns}턴`));
+      meta.appendChild(el('span', 'msg-tag', `4자 회의 시작 · ${msg.totalTurns}턴`));
     } else if (msg.mode === 'roundtable' && typeof msg.turn === 'number') {
       meta.appendChild(
         el('span', 'msg-tag', `${msg.turn}/${msg.totalTurns || '?'}턴`),
@@ -451,7 +454,9 @@
     const label =
       sender === 'gemini'
         ? '제미나이 생각 중…'
-        : `${NAMES[sender] || sender} 응답 대기 중…`;
+        : sender === 'chatgpt'
+          ? 'ChatGPT 생각 중…'
+          : `${NAMES[sender] || sender} 응답 대기 중…`;
     bubble.appendChild(el('span', '', label));
     const dots = el('span', 'dots');
     dots.setAttribute('aria-hidden', 'true');
@@ -469,7 +474,9 @@
     if (ui.sending) {
       set.add(ui.mode === 'roundtable' ? 'muse' : ui.target);
     }
-    return Array.from(set).filter((a) => a === 'pickle' || a === 'muse' || a === 'gemini');
+    return Array.from(set).filter(
+      (a) => a === 'pickle' || a === 'muse' || a === 'gemini' || a === 'chatgpt',
+    );
   }
 
   function renderMessages(forceScroll) {
@@ -529,12 +536,12 @@
     }
 
     if (ui.mode === 'direct') {
-      els.messageInput.placeholder =
-        ui.target === 'gemini'
-          ? '제미나이에게 바로 물어보세요'
-          : `${TARGET_LABEL[ui.target]}에게 지시할 내용을 입력하세요`;
+      const immediate = ui.target === 'gemini' || ui.target === 'chatgpt';
+      els.messageInput.placeholder = immediate
+        ? `${TARGET_LABEL[ui.target]}에게 바로 물어보세요`
+        : `${TARGET_LABEL[ui.target]}에게 지시할 내용을 입력하세요`;
     } else {
-      els.messageInput.placeholder = '3자 자동 회의 안건을 입력하세요';
+      els.messageInput.placeholder = '4자 자동 회의 안건을 입력하세요';
     }
 
     els.sendBtn.disabled = busy || !isConfigured() || roundtableBlocked;
@@ -543,21 +550,21 @@
     let hint = '';
     if (busy) {
       hint =
-        ui.mode === 'direct' && ui.target === 'gemini'
-          ? '제미나이 답변을 기다리는 중이에요…'
+        ui.mode === 'direct' && (ui.target === 'gemini' || ui.target === 'chatgpt')
+          ? `${TARGET_LABEL[ui.target]} 답변을 기다리는 중이에요…`
           : '보내는 중이에요…';
     } else if (!isConfigured()) {
       hint = '오른쪽 위 설정(⚙)에서 릴레이 서버 주소와 공유 키를 입력해 주세요.';
     } else if (ui.mode === 'direct') {
-      if (ui.target === 'gemini') {
-        hint = '제미나이가 바로 답해요. (같은 방의 최근 대화를 함께 읽어요)';
+      if (ui.target === 'gemini' || ui.target === 'chatgpt') {
+        hint = `${TARGET_LABEL[ui.target]}가 바로 답해요. (같은 방의 최근 대화를 함께 읽어요)`;
       } else {
         hint = `${TARGET_LABEL[ui.target]}에게 1:1로 지시해요. ${TARGET_LABEL[ui.target]}가 확인하면 답장이 올라와요.`;
       }
     } else if (roundtableBlocked) {
       hint = '이미 진행 중인 회의가 있어요. 완료되거나 중지된 뒤 새 회의를 시작할 수 있어요.';
     } else {
-      hint = `${ui.turns}턴 자동 회의 · 순서: 메타 뮤즈 → 피클 → 제미나이${ui.turns > 3 ? ' → 반복' : ''}`;
+      hint = `${ui.turns}턴 자동 회의 · 순서: 메타 뮤즈 → 피클 → 제미나이 → ChatGPT${ui.turns > 4 ? ' → 반복' : ''}`;
     }
     els.composerHint.textContent = hint;
     els.composerHint.classList.toggle('is-busy', busy);
@@ -598,7 +605,7 @@
 
   function setTurns(turns) {
     const n = Number(turns);
-    if (![3, 6, 9].includes(n)) return;
+    if (![3, 4, 6, 8, 9, 12].includes(n)) return;
     ui.turns = n;
     updateComposer();
     els.messageInput.focus();
@@ -621,7 +628,8 @@
       return;
     }
 
-    const isGeminiDirect = ui.mode === 'direct' && ui.target === 'gemini';
+    const isImmediateDirect =
+      ui.mode === 'direct' && (ui.target === 'gemini' || ui.target === 'chatgpt');
     ui.sending = true;
     ui.lastRenderSignature = '';
     updateComposer();
@@ -633,12 +641,15 @@
         const res = await apiFetch('/api/messages', {
           method: 'POST',
           body: { sender: 'user', text, mode: 'direct', target: ui.target },
-          timeoutMs: isGeminiDirect ? GEMINI_TIMEOUT_MS : SEND_TIMEOUT_MS,
+          timeoutMs: isImmediateDirect ? IMMEDIATE_TIMEOUT_MS : SEND_TIMEOUT_MS,
         });
         els.messageInput.value = '';
         autoResizeInput();
         if (res.data && res.data.geminiError) {
           showToast(`제미나이 응답을 받지 못했어요: ${res.data.geminiError}`, 'error');
+        }
+        if (res.data && res.data.chatgptError) {
+          showToast(`ChatGPT 응답을 받지 못했어요: ${res.data.chatgptError}`, 'error');
         }
       } else {
         await apiFetch('/api/messages', {
@@ -648,7 +659,7 @@
         });
         els.messageInput.value = '';
         autoResizeInput();
-        showToast(`3자 자동 회의를 시작했어요. (${ui.turns}턴)`);
+        showToast(`4자 자동 회의를 시작했어요. (${ui.turns}턴)`);
       }
     } catch (err) {
       const message = err && err.message ? err.message : '메시지를 보내지 못했어요.';
@@ -697,7 +708,7 @@
     if (!meeting || meeting.status !== 'active') return;
     openConfirm({
       title: '회의를 중지할까요?',
-      text: '진행 중인 3자 자동 회의를 멈추고, 대기 중인 다음 차례를 취소해요.',
+      text: '진행 중인 4자 자동 회의를 멈추고, 대기 중인 다음 차례를 취소해요.',
       okLabel: '회의 중지',
       danger: true,
       onConfirm: async () => {
@@ -707,7 +718,7 @@
             body: {},
             timeoutMs: SEND_TIMEOUT_MS,
           });
-          showToast('3자 자동 회의를 중지했어요.');
+          showToast('4자 자동 회의를 중지했어요.');
         } catch (err) {
           showToast(err && err.message ? err.message : '회의를 중지하지 못했어요.', 'error');
         }

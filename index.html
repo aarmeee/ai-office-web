@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="theme-color" content="#faf5ee">
-  <meta name="description" content="피클 · 메타 뮤즈 · 제미나이가 함께 이야기하는 3자 AI 비서실">
-  <title>3자 AI 비서실 — 피클 · 메타 뮤즈 · 제미나이</title>
+  <meta name="description" content="피클 · 메타 뮤즈 · 제미나이 · ChatGPT가 함께 이야기하는 4자 AI 비서실">
+  <title>4자 AI 비서실 — 피클 · 메타 뮤즈 · 제미나이 · ChatGPT</title>
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
@@ -17,8 +17,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">🏛️</div>
         <div class="brand-text">
-          <h1>3자 AI 비서실</h1>
-          <p>피클 · 메타 뮤즈 · 제미나이</p>
+          <h1>4자 AI 비서실</h1>
+          <p>피클 · 메타 뮤즈 · 제미나이 · ChatGPT</p>
         </div>
       </div>
       <div class="header-actions">
@@ -56,7 +56,7 @@
       <div class="meeting-main">
         <span class="meeting-pulse" aria-hidden="true"></span>
         <div class="meeting-texts">
-          <strong id="meetingTitle">3자 자동 회의</strong>
+          <strong id="meetingTitle">4자 자동 회의</strong>
           <span id="meetingProgress"></span>
         </div>
         <button type="button" id="stopMeetingBtn" class="btn btn-danger-soft">회의 중지</button>
@@ -70,12 +70,12 @@
       <div id="emptyState" class="empty-state" hidden>
         <div class="empty-card" id="emptyUnconfigured">
           <div class="empty-emoji" aria-hidden="true">🏛️</div>
-          <h2>3자 AI 비서실에 오신 걸 환영해요</h2>
-          <p>피클 · 메타 뮤즈 · 제미나이가 한 방에서 함께 이야기해요.</p>
+          <h2>4자 AI 비서실에 오신 걸 환영해요</h2>
+          <p>피클 · 메타 뮤즈 · 제미나이 · ChatGPT가 한 방에서 함께 이야기해요.</p>
           <ol class="empty-steps">
             <li>Render에 <code>ai-office-relay</code> 서버를 배포해요.</li>
             <li><strong>설정</strong>에서 릴레이 서버 주소와 공유 키를 입력해요.</li>
-            <li>주제를 올리면 세 AI가 차례로 답해요.</li>
+            <li>주제를 올리면 네 AI가 차례로 답해요.</li>
           </ol>
           <button type="button" class="btn btn-primary" id="emptySettingsBtn">릴레이 서버 설정하기</button>
           <p class="empty-note">설정값은 이 브라우저에만 저장되고, 공개 저장소에는 아무 비밀값도 올라가지 않아요.</p>
@@ -83,7 +83,7 @@
         <div class="empty-card" id="emptyReady" hidden>
           <div class="empty-emoji" aria-hidden="true">✨</div>
           <h2>첫 이야기를 시작해 볼까요?</h2>
-          <p>1:1로 지시하거나, 3자 자동 회의로 여러 관점을 모아 보세요.</p>
+          <p>1:1로 지시하거나, 4자 자동 회의로 여러 관점을 모아 보세요.</p>
           <div class="suggestions" id="suggestions">
             <button type="button" class="suggestion">주말 나들이 코스 추천해 줘</button>
             <button type="button" class="suggestion">이번 주 할 일 우선순위 정리해 줘</button>
@@ -99,17 +99,18 @@
         <div class="mode-row">
           <div class="segmented" role="tablist" aria-label="대화 모드">
             <button type="button" class="seg-btn is-active" id="modeDirectBtn" role="tab" aria-selected="true" data-mode="direct">1:1 지시</button>
-            <button type="button" class="seg-btn" id="modeRoundBtn" role="tab" aria-selected="false" data-mode="roundtable">3자 자동 회의</button>
+            <button type="button" class="seg-btn" id="modeRoundBtn" role="tab" aria-selected="false" data-mode="roundtable">4자 자동 회의</button>
           </div>
           <div class="chips" id="directOptions" role="group" aria-label="지시 대상">
             <button type="button" class="chip is-active" data-target="muse"><span class="chip-dot dot-muse" aria-hidden="true"></span>뮤즈</button>
             <button type="button" class="chip" data-target="pickle"><span class="chip-dot dot-pickle" aria-hidden="true"></span>피클</button>
             <button type="button" class="chip" data-target="gemini"><span class="chip-dot dot-gemini" aria-hidden="true"></span>제미나이</button>
+            <button type="button" class="chip" data-target="chatgpt"><span class="chip-dot dot-chatgpt" aria-hidden="true"></span>ChatGPT</button>
           </div>
           <div class="chips" id="roundtableOptions" role="group" aria-label="회의 턴 수" hidden>
-            <button type="button" class="chip is-active" data-turns="3">3턴</button>
-            <button type="button" class="chip" data-turns="6">6턴</button>
-            <button type="button" class="chip" data-turns="9">9턴</button>
+            <button type="button" class="chip is-active" data-turns="4">4턴</button>
+            <button type="button" class="chip" data-turns="8">8턴</button>
+            <button type="button" class="chip" data-turns="12">12턴</button>
           </div>
         </div>
         <div class="input-row">
